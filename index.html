@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lumie Redeem • Demo</title>
+<title>LUMIE | Redeem</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
 /* ===== SECTION 01 — APP CONFIG ===== */
@@ -67,19 +67,22 @@ header .row button{padding:6px 10px;font-size:14px}
 #pastBlock{flex:1;min-width:210px}#pastBlock input{max-width:260px;margin:5px 0}
 #pastBlock small,#pastError{display:block}#pastError{color:var(--err)}
 @media(max-width:480px){#dateMode .dateChoices{width:100%}#dateMode button{flex:1;padding:0 4px}}
+.login{max-width:470px;margin:6vh auto;padding:16px}.login .card{margin:0;padding:30px 26px}.login .logo{font-size:24px}.login h2{font-size:14px;letter-spacing:.16em;margin:10px 0 22px}.ownerLink{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px;border-radius:13px;text-decoration:none;color:#413712;background:#fde696;font-weight:700}.ownerLink:hover{background:#ffdd67}.ownerLink:focus-visible{outline:3px solid #856814;outline-offset:3px}.login .liveNote{font-size:14px;color:#555;margin:10px 0 20px}.training{border-top:1px solid var(--border);padding-top:18px;text-align:left}.training summary{cursor:pointer;font-weight:600;text-align:center;min-height:40px}.training small{display:block;text-align:center}.training #loginBtn{background:#f3f3f3}.training p{margin:8px 0}.training .muted{font-size:14px;text-align:center}
 </style>
 </head>
 <body>
 <!-- ===== SECTION 06 — HTML COMPONENTS ===== -->
 <section id="login" class="login">
  <div class="card">
-  <div class="logo">LUMIE</div><h2>REDEEM SYSTEM</h2><p class="muted">ระบบสาธิต • ไม่เชื่อมต่อข้อมูลลูกค้า</p>
+  <div class="logo">LUMIE</div><h2>REDEEM SYSTEM</h2><a class="ownerLink" href="https://script.google.com/macros/s/AKfycbzLq5_FskMCUAboAl73glqpQtRBtPg3ESR2X_9rpVKxM0AbOEZDAfZBfwW58tZG0SI/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">เข้าสู่ระบบด้วย Google <span aria-hidden="true">→</span></a>
+  <p class="liveNote">เฉพาะบัญชีเจ้าของ • ตรวจสอบข้อมูลจาก Google Sheets<br>อยู่ในโหมดตรวจสอบ ยังไม่ตัดสิทธิ์จริง</p>
+  <details class="training"><summary>ทดลองใช้งานด้วยข้อมูลสมมติ</summary><p class="muted">ระบบสาธิต • ไม่เชื่อมต่อข้อมูลลูกค้า</p>
   <form id="loginForm">
    <div class="row"><input id="code" required type="password" aria-label="รหัสทดลอง" placeholder="รหัสทดลอง" autocomplete="off"><button type="button" class="icon" id="eye" aria-label="แสดงหรือซ่อนรหัส"></button></div>
    <div class="error" id="loginErr" role="alert"></div>
-   <button class="primary" style="width:100%" id="loginBtn">เข้าสู่ระบบ</button>
+   <button class="primary" style="width:100%" id="loginBtn">เข้าสู่ระบบสาธิต</button>
   </form>
-  <p><small>ทดลองด้วยรหัส DEMO1 (Lumie), DEMO2 (SLC) หรือ DEMO3 (UD)<br>ใช้ข้อมูลสมมติเท่านั้น ห้ามกรอกรหัสจริงหรือ HN จริง</small></p>
+  <p><small>ทดลองด้วยรหัส DEMO1 (Lumie), DEMO2 (SLC) หรือ DEMO3 (UD)<br>ใช้ข้อมูลสมมติเท่านั้น ห้ามกรอกรหัสจริงหรือ HN จริง</small></p></details>
  </div><small id="version"></small>
 </section>
 <div id="app" hidden>
@@ -169,7 +172,7 @@ async function login(e){
   $("hnCard").hidden=!S.session.requireHN;$("q").placeholder="Voucher ID / Redeem ID"+(S.session.requireHN?" / HN":"");
   $("login").hidden=true;$("app").hidden=false;$("mode").textContent=S.session.live?"ระบบจริง • การยืนยันจะตัดสิทธิ์ใน Master":"ระบบสาธิต • ใช้ HN สมมติ AA00000001 และลำดับ 00001 หรือ 00002 • 00003 ใช้แล้ว • ไม่มีการบันทึกจริง";reset();view("redeem")}
  catch(x){$("loginErr").textContent=x.code==="INVALID_CODE"?"รหัสเข้าสู่ระบบไม่ถูกต้อง กรุณาลองอีกครั้ง":x.message}
- b.disabled=false;b.textContent="เข้าสู่ระบบ";
+ b.disabled=false;b.textContent="เข้าสู่ระบบสาธิต";
 }
 const askLogout=()=>modal("ออกจากระบบ","ต้องการ Logout จากสาขานี้หรือไม่ ข้อมูลที่ยังไม่ยืนยันจะถูกล้าง",[["ยกเลิก",close],["Logout",async()=>{try{await logoutBranch()}catch{}close();histSeq++;S.found=[];historyRows=null;$("scope").textContent=$("totals").textContent="";$("success").innerHTML="";S.session=null;reset();$("q").value=$("date").value="";$("list").innerHTML="";$("app").hidden=true;$("login").hidden=false},"primary"]]);
 
@@ -318,7 +321,7 @@ $("today").onclick=()=>{$("date").value=day(Date.now());renderHistory()};
 $("reload").onclick=loadHistory;
 $("list").onclick=e=>{const b=e.target.closest("[data-n]");if(b)detail(S.found[b.dataset.n])};
 $("eye").innerHTML=icon(I.eye);
-$("version").textContent="LUMIE • DEMO • "+APP_CONFIG.version;
+$("version").textContent="LUMIE • REDEEM • "+APP_CONFIG.version;
 </script>
 </body>
 </html>
