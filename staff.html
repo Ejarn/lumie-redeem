@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'; frame-src https://script.google.com https://*.googleusercontent.com">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUMIE | Redeem</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* ===== SECTION 01 — APP CONFIG ===== */
+const APP_CONFIG={appName:"Lumie Redeem System",version:"1.18.0",useMockData:false,apiUrl:"https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec",timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
+</script>
+<style>
+/* ===== SECTION 02 — DESIGN TOKENS ===== */
+:root{--primary:#FDE696;--hover:#F8DA72;--light:#FFFAEA;--secondary:#737373;--bg:#F8F9FA;--surface:#FFF;--text:#333;--border:#E8E8E8;--ok:#1F7A59;--okbg:#EAF8F1;--warn:#9A6310;--warnbg:#FFF6E5;--err:#C2403C;--errbg:#FFF0F0;--shadow:0 4px 24px #0000000a}
+/* ===== SECTION 03 — GLOBAL STYLES ===== */
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,"Noto Sans Thai",sans-serif}
+h1{font-size:28px;margin:0}h2{font-size:18px;margin:0 0 16px}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #9A7B00;outline-offset:2px}small,.muted{color:var(--secondary);font-size:13px}
+/* ===== SECTION 04 — COMPONENT STYLES ===== */
+input{width:100%;height:50px;border:1px solid var(--border);border-radius:12px;padding:0 16px;font:inherit;font-size:16px;background:#fff;color:var(--text)}
+button{height:50px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text);padding:0 20px;font:600 15px Inter,"Noto Sans Thai",sans-serif;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--primary);border-color:var(--primary)}.primary:not(:disabled):hover{background:var(--hover)}
+.dashed{width:100%;border:1.5px dashed #bbb}.icon{width:50px;padding:0;flex:none}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:16px;box-shadow:var(--shadow)}
+.logo{font-weight:700;letter-spacing:.2em;font-size:22px}.logo:after{content:"";display:block;width:32px;height:4px;background:var(--primary);border-radius:4px}
+.login{max-width:420px;margin:10vh auto;padding:16px;text-align:center}.login .card{padding:32px}.login .logo:after{margin:4px auto}
+.row{display:flex;gap:8px;align-items:center}.error{color:var(--err);font-size:13px;min-height:20px;text-align:left}
+header{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+main{max-width:1080px;margin:auto;padding:32px 16px}
+.voucher{border-top:1px solid var(--border);padding:16px 0;display:grid;grid-template-columns:24px minmax(200px,1.2fr) 2fr 50px;gap:12px;align-items:start}
+.voucher>b{line-height:50px}.info{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;min-height:50px}
+.badge{border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;background:#f0f0f0;color:#666;display:inline-flex;gap:6px;align-items:center}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--errbg);color:var(--err)}.warn{background:var(--warnbg);color:var(--warn)}
+.spin{width:12px;height:12px;border:2px solid #bbb;border-top-color:#333;border-radius:50%;animation:s .7s linear infinite;display:inline-block}.big{width:44px;height:44px}@keyframes s{to{transform:rotate(1turn)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats b{display:block;font-size:22px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog{border:0;border-radius:16px;padding:24px;width:min(560px,94vw);max-height:90vh}dialog::backdrop{background:#0006}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.demo{position:fixed;left:8px;bottom:8px;height:32px;font-size:12px;background:var(--light);z-index:2}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+/* ===== SECTION 05 — RESPONSIVE STYLES ===== */
+@media(max-width:700px){header{padding:12px}.card{padding:16px}.voucher{grid-template-columns:24px 1fr 50px}.voucher .info{grid-column:1/-1;grid-row:2}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}
+#summary{position:sticky;bottom:0;padding:12px}#summary .stats b{font-size:16px}#summary .actions{margin-top:8px}#summary .actions button{flex:1;padding:0 8px}
+#history thead{display:none}#history tr{display:block;border:1px solid var(--border);border-radius:12px;margin-top:8px;padding:8px}#history td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px}#history td:before{content:attr(data-l);color:var(--secondary)}.demo{position:static;margin:8px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+ .trial{background:#fffaea;padding:14px;border-radius:14px;margin:16px 0;font-size:14px;color:#514520}
+.trial button{background:white;font-size:13px;min-height:38px;padding:6px 10px;height:auto}
+#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.between{justify-content:space-between;flex-wrap:wrap}
+#history .filters label{font-size:14px;font-weight:600;min-width:0}
+#history input{margin-top:6px;font-weight:400;min-width:0}
+.tools{margin:12px 0 18px}.tools button,#list button{padding:6px 12px;height:auto;min-height:40px}
+#totals{grid-template-columns:1fr 1fr 1.3fr;background:var(--light);border-radius:12px;padding:16px}
+#totals:empty{display:none}#list table{font-size:14px}#list small{display:block}
+#list th{color:#555;font-size:13px}#list p{margin-top:20px}
+@media(max-width:850px){
+#history thead{display:none}#history tr{display:block;border:1px solid var(--border);border-radius:12px;margin-top:10px;padding:10px}#history td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px;text-align:right}#history td:before{content:attr(data-l);color:var(--secondary);flex:none}
+#totals{grid-template-columns:1fr 1fr}#totals div:last-child{grid-column:1/-1}#totals b{font-size:19px}#history h1{font-size:22px}
+header .row button{padding:6px 10px;font-size:14px}
+}
+#dateMode{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;padding:16px 20px}
+#dateMode .dateChoices{display:flex;gap:4px;background:#f4f4f4;padding:4px;border-radius:13px}
+#dateMode button{background:transparent;border:0;font-size:14px;padding:0 14px;height:42px}
+#dateMode button[aria-pressed=true]{background:var(--primary);color:#333}
+#pastBlock{flex:1;min-width:210px}#pastBlock input{max-width:260px;margin:5px 0}
+#pastBlock small,#pastError{display:block}#pastError{color:var(--err)}
+@media(max-width:480px){#dateMode .dateChoices{width:100%}#dateMode button{flex:1;padding:0 4px}}
+.login{max-width:470px;margin:6vh auto;padding:16px}.login .card{margin:0;padding:30px 26px}.login .logo{font-size:24px}.login h2{font-size:14px;letter-spacing:.16em;margin:10px 0 22px}.ownerLink{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px;border-radius:13px;text-decoration:none;color:#413712;background:#fde696;font-weight:700}.ownerLink:hover{background:#ffdd67}.ownerLink:focus-visible{outline:3px solid #856814;outline-offset:3px}.login .liveNote{font-size:14px;color:#555;margin:10px 0 20px}.training{border-top:1px solid var(--border);padding-top:18px;text-align:left}.training summary{cursor:pointer;font-weight:600;text-align:center;min-height:40px}.training small{display:block;text-align:center}.training #loginBtn{background:#f3f3f3}.training p{margin:8px 0}.training .muted{font-size:14px;text-align:center}
+
+/* Lumie CI — official supplied logo; semantic status colors unchanged */
+:root{--primary:#FDE696;--hover:#F8DA72;--light:#FFF7D6;--secondary:#737373;--bg:#FFFDF5;--surface:#FFF;--text:#383838;--border:#E5E2D9;--shadow:0 8px 30px #73737312}
+body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min-height:100vh}
+.logo:after{display:none}.logo{display:flex;align-items:center;line-height:0;letter-spacing:0}.logo img{display:block;width:110px;height:auto;border-radius:0;background:transparent}.login .logo{justify-content:center}.login .logo img{width:192px;max-width:100%;border-radius:0}.login h2{color:#737373}.login .card{box-shadow:0 12px 38px #7373731c;border-color:#fff}.login .ownerLink{color:#383838;background:#FDE696}.login .ownerLink:hover{background:#F8DA72}header{background:#FDE696;border-color:#EED787}header .logo+small{color:#555;letter-spacing:.04em}header .row button{background:#FFF;border-color:#E9D88F}header .row button:hover{background:#FFF8DE}.primary{background:#FDE696;border-color:#F4DA84;color:#383838}.primary:not(:disabled):hover{background:#F8DA72}.card{box-shadow:var(--shadow)}#totals{background:#FFF7D6}
+@media(max-width:480px){.login{margin:4vh auto}.login .logo img{width:172px}header .logo img{width:100px}}
+
+#noHnOption{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-height:44px;cursor:pointer}#noHnOption input{width:22px;height:22px;accent-color:#8b7116;flex:none;padding:0}#hn:disabled{background:#f4f4f4;color:#777}@media(min-width:701px) and (max-width:950px){.voucher{grid-template-columns:24px 1fr 50px}.voucher .info{grid-column:1/-1;grid-row:2}.card{padding:18px}}
+</style>
+</head>
+<body>
+<!-- ===== SECTION 06 — HTML COMPONENTS ===== -->
+<section id="login" class="login">
+ <div class="card">
+  <div class="logo"><img src="./assets/lumie-logo-v2.svg" alt="LUMIE Clinic" width="1660" height="600"></div><h2>REDEEM SYSTEM</h2>
+  <p class="muted">กรอกรหัสประจำสาขาเพื่อเข้าสู่ระบบ</p>
+  <form id="loginForm"><div class="row"><input id="code" required type="password" aria-label="รหัสเข้าสู่ระบบประจำสาขา" placeholder="รหัสเข้าสู่ระบบประจำสาขา" autocomplete="off"><button type="button" class="icon" id="eye" aria-label="แสดงหรือซ่อนรหัส"></button></div>
+   <div class="error" id="loginErr" role="alert"></div><button class="primary" style="width:100%" id="loginBtn">เข้าสู่ระบบ</button></form>
+  <p><small id="connectionState" role="status">กำลังเชื่อมต่อระบบบันทึก</small></p><p class="muted">ระบบจริง • ยืนยัน Redeem แล้วตัดสิทธิ์ทันที</p>
+  <div class="training"><p><small><a href="https://script.google.com/macros/s/AKfycbzLq5_FskMCUAboAl73glqpQtRBtPg3ESR2X_9rpVKxM0AbOEZDAfZBfwW58tZG0SI/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">สำหรับ Master-Admin (Google)</a> · <a href="https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">ทางเข้าสำรอง Apps Script</a></small></p><p><small><a href="./index.html?training=1">กลับหน้าแรก / ระบบสาธิต</a></small></p></div>
+ </div><small id="version"></small>
+</section>
+<div id="app" hidden>
+ <header><div><div class="logo"><img src="./assets/lumie-logo-v2.svg" alt="LUMIE Clinic" width="1660" height="600"></div><small>Redeem System</small></div>
+  <div class="row"><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">Logout</button></div></header>
+ <main>
+  <section id="redeem">
+   <h1>Redeem Voucher</h1><div class="muted">กรอกข้อมูลและตรวจสอบสิทธิ์ก่อนยืนยันการใช้ Voucher</div>
+   <div class="trial" id="mode"></div><div id="msg"></div><div id="dateMode" class="card"><div class="dateChoices" role="group" aria-label="ประเภทการ Redeem">
+<button type="button" id="normal" aria-pressed="true">Redeem ปกติ</button>
+<button type="button" id="past" aria-pressed="false">Redeem ย้อนหลัง</button></div>
+<div id="pastBlock" hidden><label for="serviceDate"><b>วันที่ใช้สิทธิ์</b> *</label><br><input id="serviceDate" type="date" aria-describedby="pastHint pastError">
+<small id="pastHint">เลือกวันก่อนวันนี้ ใช้วันที่เดียวกันกับทุกใบในรายการ</small><small id="pastError" role="alert"></small></div></div>
+<div class="card" id="hnCard"><label for="hn"><b>เลข HN ลูกค้า</b> <span style="color:var(--err)">*</span></label><input id="hn" autocapitalize="characters" autocomplete="off" placeholder="กรอก HN 10 ตัว"><small>ใช้ตัวอักษรอังกฤษและตัวเลขรวม 10 ตัว ระบบจะใช้ HN นี้สำหรับ Voucher ทุกรายการด้านล่าง</small><label id="noHnOption" hidden><input id="noHn" type="checkbox"> <span><b>ไม่มีเลข HN</b><small style="display:block">เฉพาะ Redeem ย้อนหลัง ระบบจะเว้นช่อง HN ว่างในการบันทึก</small></span></label><div class="error" id="hnError" role="alert"></div></div>
+   <div class="card"><h2>รายการ Voucher (<span id="count"></span>)</h2><small>กรอกลำดับ Voucher 5 หลักตามช่อง No ใน Master กด Enter เพื่อไปช่องถัดไป แล้วตรวจรหัสเต็มก่อนยืนยัน</small><div id="rows"></div><button class="dashed" id="addBtn">+ เพิ่ม Voucher</button></div>
+   <div class="card" id="summary"><div class="stats" id="stats" aria-live="polite"></div><div class="actions"><button id="clearBtn">ล้างรายการ</button><button class="primary" id="confirmBtn"></button></div></div>
+  </section>
+  <section id="success" hidden></section>
+  <section id="history" hidden>
+   <div class="row between"><div><h1>รายการที่ Redeem แล้ว</h1><b id="scope"></b> · ข้อมูลจากชีตสาขา</div><button id="backBtn">กลับ</button></div>
+   <div class="card">
+    <div class="filters"><label>ค้นหารายการ<input id="q" type="search" autocomplete="off"></label><label>วันที่ Redeem ตามชีตสาขา (เวลาไทย)<input id="date" type="date"></label></div>
+    <div class="row between tools"><div class="row"><button id="today">วันนี้</button><button id="allRows">ล้างตัวกรอง</button></div><button id="reload">รีเฟรช</button></div>
+    <div id="totals" class="stats" aria-live="polite"></div>
+    <div id="list" aria-live="polite"></div>
+   </div></section>
+ </main>
+</div>
+<dialog id="modal" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><div class="actions" id="mActions"></div></dialog>
+<script>
+/* ===== SECTION 07 — MOCK DATABASE (ข้อมูลสมมติ แยกจาก Authentication จริง) ===== */
+/* ===== SECTION 08 — APPLICATION STATE (เก็บใน Memory เท่านั้น) ===== */
+const S={session:null,rows:[],uid:0,busy:false,found:[]};
+/* ===== SECTION 09 — API SERVICE =====
+ Real API: POST apiUrl, body JSON {action, sessionToken, ...params}
+ Response {success:true,data} | {success:false,error:{code,message}}
+ actions: loginBranch{accessCode}, validateVoucher{voucherId}, validateVoucherBatch{voucherIds},
+ confirmRedeem{requestId,hn,vouchers}, getTransactionStatus{requestId} (data.state: DONE|NOT_FOUND|PENDING),
+ getRedeemHistory{filters}, logoutBranch. Backend ต้องระบุสาขาจาก Session และตรวจสิทธิ์/มูลค่าเอง */
+const fail=(code,message)=>Object.assign(new Error(message||code),{code});
+const channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+const pendingCalls=new Map();let bridgeFrame,bridgePeer,bridgeOrigin,bridgeCounter=0;
+let readyResolve;const readyPromise=new Promise(r=>readyResolve=r);
+function trustedOrigin(origin){try{const u=new URL(origin);return u.protocol==='https:'&&(u.hostname==='script.googleusercontent.com'||/^[a-z0-9-]+-script\.googleusercontent\.com$/.test(u.hostname))}catch{return false}}
+function inBridge(source){try{let w=source;for(let j=0;j<6;j++){if(w===bridgeFrame?.contentWindow)return true;if(!w||w===window||w.parent===w)return false;w=w.parent}}catch{}return false}
+window.addEventListener('message',e=>{
+ const m=e.data;if(!m||m.bridge!=='lumie-staff-v1'||m.channel!==channel||!trustedOrigin(e.origin)||!inBridge(e.source))return;
+ if(m.type==='ready'&&!bridgePeer){bridgePeer=e.source;bridgeOrigin=e.origin;readyResolve();document.getElementById('connectionState').textContent='เชื่อมต่อระบบบันทึกแล้ว';return}
+ if(e.source!==bridgePeer||e.origin!==bridgeOrigin||m.type!=='response')return;
+ const p=pendingCalls.get(m.id);if(!p)return;pendingCalls.delete(m.id);clearTimeout(p.timer);
+ if(!m.ok){p.no(fail('NETWORK','ไม่สามารถติดต่อระบบบันทึกได้'));return}
+ if(m.data?.error){const msg=String(m.data.error);p.no(fail(p.action==='confirmRedeem'&&/ตรวจผลรายการ|ไม่พร้อม|รอผล/.test(msg)?'NETWORK':'REJECTED',msg));return}
+ p.ok(m.data)
+});
+function prepareBridge(){
+ if(window.self!==window.top){document.getElementById('connectionState').textContent='กรุณาเปิดเว็บโดยตรง';document.getElementById('loginBtn').disabled=true;return}
+ bridgeFrame=document.createElement('iframe');bridgeFrame.title='เชื่อมต่อระบบ Redeem';bridgeFrame.setAttribute('aria-hidden','true');bridgeFrame.tabIndex=-1;bridgeFrame.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0';
+ document.body.append(bridgeFrame);bridgeFrame.src=APP_CONFIG.apiUrl+'?bridge=1&channel='+channel;
+ setTimeout(()=>{if(!bridgePeer)document.getElementById('connectionState').textContent='ยังเชื่อมต่อไม่ได้ ลองรีเฟรชหรือใช้ทางเข้าสำรอง'},18000)
+}
+async function call(action,p={}){
+ if(!bridgePeer){let timer;try{await Promise.race([readyPromise,new Promise((_,reject)=>timer=setTimeout(()=>reject(fail('NETWORK','ยังเชื่อมต่อระบบบันทึกไม่ได้ กรุณารีเฟรชหรือใช้ทางเข้าสำรอง')),22000))])}finally{clearTimeout(timer)}}
+ if(!bridgePeer)throw fail('NETWORK','ไม่สามารถเชื่อมต่อระบบบันทึก');
+ const id=channel+'-'+(++bridgeCounter);
+ return new Promise((ok,no)=>{const timer=setTimeout(()=>{pendingCalls.delete(id);no(fail('NETWORK','ระบบตอบกลับไม่ทันเวลา'))},120000);pendingCalls.set(id,{ok,no,timer,action});
+ try{bridgePeer.postMessage({bridge:'lumie-staff-v1',channel,type:'request',id,params:{action,sessionToken:S.session?.sessionToken||'',...p}},bridgeOrigin)}catch(e){pendingCalls.delete(id);clearTimeout(timer);no(fail('NETWORK','ไม่สามารถส่งคำขอได้'))}})
+}
+prepareBridge();
+const loginBranch=accessCode=>call("loginBranch",{accessCode});
+const validateVoucher=sequence=>call("validateVoucher",{sequence});
+const validateVoucherBatch=voucherIds=>call("validateVoucherBatch",{voucherIds});
+const confirmRedeem=p=>call("confirmRedeem",p);
+const getTransactionStatus=requestId=>call("getTransactionStatus",{requestId});
+const getRedeemHistory=filters=>call("getRedeemHistory",{filters});
+const logoutBranch=()=>call("logoutBranch",{});
+/* ===== SECTION 10 — AUTHENTICATION ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const money=n=>Number(n||0).toLocaleString("th-TH",{minimumFractionDigits:2})+" บาท";
+const day=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:APP_CONFIG.timezone});
+const when=t=>!t?"ไม่ระบุเวลา":new Date(t).toLocaleString("th-TH",{timeZone:APP_CONFIG.timezone});
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z",check:"M20 6L9 17l-5-5",x:"M18 6L6 18M6 6l12 12",alert:"M12 8v5m0 3v.1M12 3a9 9 0 100 18 9 9 0 000-18z",trash:"M3 6h18M8 6V4h8v2m3 0l-1 15H6L5 6"};
+function modal(title,body,buttons=[],locked=false){
+ const d=$("modal");$("mTitle").textContent=title;$("mBody").innerHTML=body;$("mActions").replaceChildren(...buttons.map(([label,fn,cls])=>{const b=document.createElement("button");b.textContent=label;b.className=cls||"";b.onclick=fn;return b}));
+ d.oncancel=e=>{if(locked)e.preventDefault()};d.dataset.locked=locked?1:"";if(!d.open)d.showModal();
+}
+const close=()=>$("modal").close();
+const view=name=>{["redeem","success","history"].forEach(v=>$(v).hidden=v!==name);scrollTo(0,0)};
+async function login(e){
+ e.preventDefault();const b=$("loginBtn");if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังตรวจสอบ';$("loginErr").textContent="";
+ try{S.session=await loginBranch($("code").value.trim().toUpperCase());$("code").value="";$("code").type="password";
+  if(!S.session?.live||!S.session.sessionToken)throw fail("REJECTED","สาขานี้ยังไม่เปิดใช้งาน");$("hnCard").hidden=!S.session.requireHN;$("q").placeholder="ลำดับ / RD / TXN / โปรแกรม";
+  $("login").hidden=true;$("app").hidden=false;$("mode").textContent=S.session.clinicName+" · สาขา "+S.session.branchName+" • ระบบจริง • การยืนยันจะตัดสิทธิ์ใน Master";reset();view("redeem")}
+ catch(x){$("loginErr").textContent=x.code==="INVALID_CODE"?"รหัสเข้าสู่ระบบไม่ถูกต้อง กรุณาลองอีกครั้ง":x.message}
+ b.disabled=false;b.textContent="เข้าสู่ระบบ";
+}
+const askLogout=()=>modal("ออกจากระบบ","ต้องการ Logout จากสาขานี้หรือไม่ ข้อมูลที่ยังไม่ยืนยันจะถูกล้าง",[["ยกเลิก",close],["Logout",async()=>{try{await logoutBranch()}catch{}close();histSeq++;S.found=[];historyRows=null;$("scope").textContent=$("totals").textContent="";$("success").innerHTML="";S.session=null;reset();$("q").value=$("date").value="";$("list").innerHTML="";$("app").hidden=true;$("login").hidden=false},"primary"]]);
+
+/* ===== SECTION 11 — VOUCHER VALIDATION ===== */
+const STATUS={Ambiguous:["ลำดับซ้ำใน Master กรุณาติดต่อแอดมิน","bad","alert"],Blocked:["ไม่ผ่านเงื่อนไข Master","bad","alert"],empty:["รอกรอกข้อมูล",""],checking:["กำลังตรวจสอบ",""],Available:["พร้อม Redeem","ok","check"],Redeemed:["Voucher ถูกใช้งานแล้ว","bad","x"],Expired:["Voucher หมดอายุ","bad","x"],NotFound:["ไม่พบข้อมูล Voucher","warn","alert"],dup:["Voucher ซ้ำในรายการ","warn","alert"],error:["ไม่สามารถตรวจสอบข้อมูลได้","warn","alert"]};
+const state=r=>r.id&&S.rows.find(x=>x.id===r.id)!==r?"dup":STATUS[r.status]?r.status:"error";
+function addRow(focus){
+ if(APP_CONFIG.maxVouchers&&S.rows.length>=APP_CONFIG.maxVouchers)return;
+ const r={uid:++S.uid,id:"",status:"empty",data:null,seq:0};S.rows.push(r);
+ const el=r.el=document.createElement("div");el.className="voucher";
+ el.innerHTML=`<b></b><input aria-label="ลำดับ Voucher 5 หลัก" inputmode="numeric" placeholder="ลำดับ 5 หลัก" autocomplete="off" spellcheck="false"><div class="info" aria-live="polite"></div><button class="icon" aria-label="ลบรายการ">${icon(I.trash)}</button>`;
+ const input=r.input=el.querySelector("input");
+ input.oninput=()=>{input.value=input.value.replace(/\s/g,"").toUpperCase();clearTimeout(r.timer);r.seq++;r.id=input.value;r.data=null;r.status="empty";paint();r.timer=setTimeout(()=>S.rows.filter(x=>x===r||(x.status==="empty"&&x.id.length===APP_CONFIG.voucherLength)).forEach(check),APP_CONFIG.debounceDelay)};
+ input.onkeydown=e=>{if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();if(S.busy||!r.id)return;clearTimeout(r.timer);if(!/^\d{5}$/.test(r.id)){check(r);return}if(r.status==="empty"||r.status==="error")check(r);const next=S.rows[S.rows.indexOf(r)+1];if(next)next.input.focus();else addRow(true)};
+ el.querySelector("button").onclick=()=>{clearTimeout(r.timer);r.seq++;if(S.rows.length>1){S.rows.splice(S.rows.indexOf(r),1);el.remove()}else{input.value=r.id="";r.data=null;r.status="empty"}
+  paint();S.rows.filter(x=>x.id&&x.status==="empty").forEach(check)};
+ $("rows").append(el);paint();if(focus)input.focus();
+}
+async function check(r){
+ if(!r.id||state(r)==="dup")return paint();
+ if(!/^\d{5}$/.test(r.id)){r.status="NotFound";return paint()}
+ const seq=++r.seq;r.status="checking";paint();
+ try{const data=await validateVoucher(r.id);if(seq!==r.seq)return;r.data=data;r.status=data.status}
+ catch{if(seq!==r.seq)return;r.status="error"}
+ paint();
+}
+function activeRows(){return S.rows.length>1&&!S.rows[S.rows.length-1].id?S.rows.slice(0,-1):S.rows}
+function missingHN(){return !!S.session?.requireHN&&pastMode()&&$("noHn").checked}
+function paint(){
+ S.rows.forEach((r,i)=>{const k=state(r),[text,cls,ic]=STATUS[k],d=k!=="dup"&&r.data?.serviceName?r.data:null;
+  r.el.firstChild.textContent=i+1;const info=r.el.querySelector(".info");
+  info.innerHTML=`<span class="badge ${cls}">${k==="checking"?'<span class="spin"></span>':ic?icon(I[ic]):""}${text}</span>`+(d?`<b>${esc(d.voucherId)}</b><b>${esc(d.serviceName)}</b><span>${money(d.value)}</span><small>หมดอายุ ${esc(d.expiryDate)}</small>`:"");
+  if(k==="error"){const b=document.createElement("button");b.textContent="ลองใหม่";b.onclick=()=>check(r);info.append(b)}});
+ const active=activeRows(),ok=active.filter(r=>state(r)==="Available"),bad=active.filter(r=>!["Available","empty","checking"].includes(state(r))),total=ok.reduce((a,r)=>a+Number(r.data.value),0);
+ $("count").textContent=active.length;
+ $("stats").innerHTML=[["ทั้งหมด",active.length],["พร้อม Redeem",ok.length],["ต้องแก้ไข",bad.length],["มูลค่ารวม",money(total)]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+ const hnOk=!S.session?.requireHN||missingHN()||/^(?=[A-Z0-9]*[0-9])[A-Z0-9]{10}$/.test($("hn").value);
+ $("hnError").textContent=!hnOk&&$("hn").value?"กรุณาตรวจ HN ให้ครบ 10 ตัว และมีตัวเลขอย่างน้อย 1 ตัว":"";
+ $("confirmBtn").disabled=!dateReady()||S.busy||!ok.length||ok.length!==active.length||!hnOk;
+ $("confirmBtn").innerHTML=icon(I.check)+`${S.session?.live?"Confirm Redeem":"ตรวจสอบก่อนบันทึก"} (${ok.length})`;
+ $("addBtn").disabled=!!APP_CONFIG.maxVouchers&&S.rows.length>=APP_CONFIG.maxVouchers;
+}
+function pastMode(){return !$("pastBlock").hidden}
+function setDateMode(past){
+ $("pastBlock").hidden=!past;$("past").setAttribute("aria-pressed",String(past));$("normal").setAttribute("aria-pressed",String(!past));
+ const field=$("serviceDate");field.disabled=!past;field.required=past;
+ field.max=day(Date.now()-86400000);if(!past)field.value="";
+ $("pastError").textContent="";
+ $("noHnOption").hidden=!past||!S.session?.requireHN;if(!past){$("noHn").checked=false;$("hn").disabled=false;}
+}
+function dateReady(){
+ if(!pastMode())return true;
+ const field=$("serviceDate");field.max=day(Date.now()-86400000);
+ const ok=field.validity.valid&&field.value&&field.value<=field.max;
+ $("pastError").textContent=ok?"":field.value?"เลือกวันที่ก่อนวันนี้เท่านั้น":"กรุณาเลือกวันที่ใช้สิทธิ์";
+ return !!ok;
+}
+function serviceLabel(date){
+ return date?'<p class="trial"><b>Redeem ย้อนหลัง · วันที่ใช้สิทธิ์ '+esc(new Date(date+'T12:00:00+07:00').toLocaleDateString('th-TH',{dateStyle:'long',timeZone:APP_CONFIG.timezone}))+'</b></p>':'';
+}
+$("past").onclick=()=>{setDateMode(true);paint();$("serviceDate").focus()};
+$("normal").onclick=()=>{setDateMode(false);paint()};
+$("serviceDate").oninput=$("serviceDate").onchange=paint;
+$("noHn").onchange=()=>{const no=missingHN();if(no)$("hn").value="";$("hn").disabled=no;paint();if(!no)$("hn").focus()};
+function reset(){setDateMode(false);$("msg").textContent="";S.rows.forEach(r=>{clearTimeout(r.timer);r.seq++});S.rows=[];S.busy=false;$("rows").innerHTML="";$("hn").value="";addRow()}
+
+/* ===== SECTION 12 — REDEEM PROCESS ===== */
+const facts=hn=>`<p class="trial"><b>${esc(S.session.clinicName)} · สาขา ${esc(S.session.branchName)}</b>${hn?`<br>HN: <b>${esc(hn)}</b>`:""}</p>`;
+const table=items=>`<table>${items.map(i=>`<tr><td>${i.sequence?esc(i.sequence)+" · ":""}${esc(i.voucherId)}<br><small>${esc(i.serviceName)}</small></td><td>${i.status==="FAILED"?`<span class="badge bad">ไม่สำเร็จ</span> ${esc(i.reason)}`:`${esc(i.redeemId||"")} ${money(i.value)}`}</td></tr>`).join("")}</table>`;
+async function review(){
+ if(!dateReady()||S.busy||$("confirmBtn").disabled)return;
+ const serviceDate=pastMode()?$("serviceDate").value:null;
+ const noHN=missingHN(),list=activeRows().map(r=>({...r.data})),hn=S.session.requireHN?(noHN?"":$("hn").value):null;
+ if(!S.session.live){
+ const session=S.session;loading();
+ try{const result=await call('preflight',{serviceDate,vouchers:list.map(v=>({voucherId:v.voucherId,sequence:v.sequence})),hn,noHN});if(session===S.session)modal("ตรวจสอบก่อนบันทึก",facts(hn)+serviceLabel(result.serviceDate)+table(result.items)+"<p>ผ่านการตรวจสอบ "+result.items.length+" ใบ • ยังไม่ได้ตัดสิทธิ์หรือบันทึกรายการ</p>",[["ปิด",close,"primary"]])}
+ catch(e){modal("ตรวจสอบไม่สำเร็จ",esc(e.message),[["ปิด",close]])}return}
+ modal("ยืนยันการใช้ Voucher",facts(hn)+(noHN?'<p class="badge warn">ไม่มี HN • จะบันทึกช่อง HN ว่าง</p>':'')+serviceLabel(serviceDate)+table(list.map(v=>({...v,status:""})))+`<p><b>${list.length} รายการ รวม ${money(list.reduce((a,v)=>a+Number(v.value),0))}</b></p><p class="badge warn">ตรวจสอบสาขาและรายการก่อนยืนยันการใช้สิทธิ์</p>`,
+ [["กลับไปแก้ไข",close],["ยืนยัน Redeem",e=>{e.target.disabled=true;submit({serviceDate,noHN,requestId:crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),hn,vouchers:list.map(v=>({voucherId:v.voucherId,sequence:v.sequence}))},list)},"primary"]]);
+}
+const loading=()=>modal("กำลังบันทึกข้อมูลการ Redeem",'<p><span class="spin big"></span></p><p>กรุณารอสักครู่</p>',[],true);
+async function submit(payload,list){
+ S.busy=true;loading();
+ try{done(await confirmRedeem(payload),payload.hn,list)}
+ catch(x){
+  if(["NOT_CONFIGURED","HN_REQUIRED","REJECTED"].includes(x.code)){S.busy=false;modal("บันทึกไม่สำเร็จ",esc(x.message),[["กลับไปแก้ไข",close,"primary"]])}
+  else pending(payload,list);
+ }
+}
+function pending(payload,list,note=""){
+ modal("รอตรวจสอบผลรายการ",`<p>ยังไม่ทราบผลการบันทึก ห้ามทำรายการใหม่จนกว่าจะตรวจสอบ</p><small>Request ${esc(payload.requestId)}</small><p class="error">${esc(note)}</p>`,[["ตรวจสอบผลรายการ",async()=>{
+  loading();
+  try{const s=await getTransactionStatus(payload.requestId);
+   if(s.state==="DONE")done(s.result,payload.hn,list);
+   else if(s.state==="NOT_FOUND")modal("ยังไม่มีการบันทึก","ส่งรายการเดิมอีกครั้งได้ โดยใช้ Request ID เดิม",[["ส่งอีกครั้ง",()=>submit(payload,list),"primary"]],true);
+   else pending(payload,list,"ระบบกำลังประมวลผล กรุณาตรวจสอบอีกครั้ง")}
+  catch{pending(payload,list,"ตรวจสอบไม่สำเร็จ กรุณาลองอีกครั้ง")}
+ },"primary"]],true);
+}
+function done(res,hn,list){
+ close();S.busy=false;const items=res.items.map(i=>({...list.find(v=>v.voucherId===i.voucherId),...i})),all=res.totalVouchers===items.length;
+ $("success").innerHTML=`<div class="card"><span class="badge ${all?"ok":"warn"}">${icon(I[all?"check":"alert"])}</span><h1>${all?"Redeem สำเร็จ":res.totalVouchers?"สำเร็จบางรายการ":"Redeem ไม่สำเร็จ"}</h1><p>Transaction ID <b>${esc(res.transactionId)}</b><br>บันทึกเมื่อ ${when(res.timestamp)}</p>${serviceLabel(res.serviceDate)}${facts(hn)}${table(items)}<p><b>สำเร็จ ${res.totalVouchers} รายการ รวม ${money(res.totalValue)}</b></p><div class="actions"><button class="primary" id="nextBtn">ทำรายการถัดไป</button></div></div>`;
+ reset();view("success");$("nextBtn").onclick=()=>view("redeem");$("nextBtn").focus();
+}
+
+/* ===== SECTION 13 — HISTORY ===== */
+const mask=h=>h?"•••"+h.slice(-3):"";
+let histSeq=0,historyRows=null,returnPage="redeem";
+async function loadHistory(){
+ const seq=++histSeq;
+ historyRows=null;S.found=[];$("totals").textContent="";
+ $("list").innerHTML='<p><span class="spin"></span> กำลังโหลด</p>';
+ try{
+  const rows=await getRedeemHistory({});
+  if(seq!==histSeq||!S.session)return;
+  historyRows=rows.filter(h=>h.status==="SUCCESS").sort((a,b)=>(Date.parse(b.timestamp)||0)-(Date.parse(a.timestamp)||0));
+  renderHistory();
+ }catch(x){if(seq===histSeq)$("list").innerHTML='<p class="error">โหลดรายการไม่ได้ กรุณากดรีเฟรช หรือลองเข้าสู่ระบบใหม่</p>'}
+}
+function renderHistory(){
+ if(!historyRows||!S.session)return;
+ const L=false,q=$("q").value.trim().toUpperCase(),date=$("date").value;
+ const rows=S.found=historyRows.filter(h=>(!date||(h.timestamp&&(h.timestamp.endsWith('+'+'07:00')?h.timestamp.slice(0,10):day(h.timestamp))===date))&&(!q||[h.sequence,h.voucherId,h.redeemId,h.transactionId,h.serviceName,L?h.hn:null].some(v=>v?.toUpperCase().includes(q))));
+ const tx=new Set(rows.map(h=>h.transactionId?'TX:'+h.transactionId:'RD:'+h.redeemId)).size;
+ $("totals").innerHTML=[["Voucher ที่ใช้แล้ว",rows.length+" ใบ"],["จำนวนครั้งที่ยืนยัน",tx+" ครั้ง"],["มูลค่าตามรายการที่แสดง",money(rows.reduce((a,h)=>a+Number(h.value),0))]].map(([label,v])=>`<div><small>${label}</small><b>${v}</b></div>`).join("");
+ const head=["วันเวลา","ลำดับ / Voucher ID (ปิดบางส่วน)","โปรแกรม","มูลค่า",...(L?["HN"]:[]),""];
+ $("list").innerHTML=rows.length?`<p class="muted">รายการสำเร็จ เรียงจากล่าสุด · นับ 1 ครั้งต่อ Transaction ID หากไม่มีจะนับตาม Redeem ID ที่ไม่ซ้ำ</p><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((h,n)=>`<tr>${["<span>"+esc(when(h.timestamp))+"</span>",`<span><b>${h.sequence?esc(h.sequence)+" · ":""}${esc(h.voucherId)}</b><small>${esc(h.redeemId)}</small></span>`,esc(h.serviceName),money(h.value),...(L?[esc(mask(h.hn))]:[]),`<button data-n="${n}">ดูรายละเอียด</button>`].map((c,i)=>`<td data-l="${head[i]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:
+  "<p>"+(q||date?"ไม่พบรายการที่ตรงกับตัวกรองในสาขานี้ ลองล้างตัวกรองเพื่อตรวจสอบอีกครั้ง":"สาขานี้ยังไม่มีรายการ Redeem สำเร็จ")+"</p>";
+}
+function detail(h){modal("รายละเอียดรายการ",`<p>${esc(h.transactionId||"รายการจากชีต")}<br>${when(h.timestamp)}</p>${h.recordedAt?"<p>บันทึกเมื่อ "+when(h.recordedAt)+"</p>":""}${facts(null)}${table([h])}`,[["ปิด",close,"primary"]])}
+
+/* ===== SECTION 14 — EVENT LISTENERS ===== */
+$("loginForm").onsubmit=login;
+$("eye").onclick=()=>$("code").type=$("code").type==="password"?"text":"password";
+$("hn").oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/\s/g,"");paint()};
+$("addBtn").onclick=()=>addRow(true);
+$("clearBtn").onclick=reset;
+$("confirmBtn").onclick=review;
+$("outBtn").onclick=askLogout;
+$("histBtn").onclick=()=>{
+ if($("history").hidden)returnPage=$("success").hidden?"redeem":"success";
+ $("scope").textContent=S.session.clinicName+" · สาขา "+S.session.branchName;
+ $("q").placeholder="ลำดับ / RD / TXN / โปรแกรม";
+ $("q").value=$("date").value="";view("history");loadHistory()
+};
+$("backBtn").onclick=()=>view(returnPage);
+$("q").oninput=$("date").onchange=renderHistory;
+$("allRows").onclick=()=>{$("q").value=$("date").value="";renderHistory()};
+$("today").onclick=()=>{$("date").value=day(Date.now());renderHistory()};
+$("reload").onclick=loadHistory;
+$("list").onclick=e=>{const b=e.target.closest("[data-n]");if(b)detail(S.found[b.dataset.n])};
+$("eye").innerHTML=icon(I.eye);
+$("version").textContent="GitHub • Google Sheets • Staff • "+APP_CONFIG.version;
+</script>
+</body>
+</html>
