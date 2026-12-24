@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
 /* ===== SECTION 01 — APP CONFIG ===== */
-const APP_CONFIG={appName:"Lumie Redeem System",version:"1.18.0",useMockData:false,apiUrl:"https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec",timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
+const APP_CONFIG={appName:"Lumie Redeem System",version:"1.19.0",useMockData:false,apiUrl:"https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec",timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
 </script>
 <style>
 /* ===== SECTION 02 — DESIGN TOKENS ===== */
@@ -76,6 +76,12 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
 @media(max-width:480px){.login{margin:4vh auto}.login .logo img{width:172px}header .logo img{width:100px}}
 
 #noHnOption{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-height:44px;cursor:pointer}#noHnOption input{width:22px;height:22px;accent-color:#8b7116;flex:none;padding:0}#hn:disabled{background:#f4f4f4;color:#777}@media(min-width:701px) and (max-width:950px){.voucher{grid-template-columns:24px 1fr 50px}.voucher .info{grid-column:1/-1;grid-row:2}.card{padding:18px}}
+
+/* Staff support and entry flow */
+#dateMode{margin-top:12px;padding:10px 12px;box-shadow:none}#dateCard #pastBlock{min-width:0}#dateCard input{max-width:260px}
+header .row{flex-wrap:wrap}header .row .support-btn{font-size:14px;white-space:nowrap} .login .support-btn{margin:12px auto 0;width:100%;min-height:44px;height:auto;padding:10px 16px;color:#555;background:#fff;border-color:#dfd2a5}
+#supportDialog{width:min(420px,calc(100vw - 32px));padding:0;box-shadow:0 18px 60px #38383838;color:var(--text)}#supportDialog .support-head{background:var(--primary);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px}#supportDialog h2{margin:0}#supportDialog .support-close{height:40px;width:40px;padding:0;font-size:25px;background:#fff9;border-color:#e1cd85;flex:none}#supportDialog .support-body{padding:22px 20px}#supportDialog .support-name{font-size:18px;line-height:1.5;display:block}#supportDialog .support-role{display:block;color:var(--secondary);font-size:13px;margin:3px 0 18px}#supportDialog .support-link{display:block;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:11px 14px;overflow-wrap:anywhere}#supportDialog .support-link:hover{background:var(--light)}#supportDialog .support-link small{display:block}#supportDialog .support-note{margin:14px 0 0;color:var(--secondary);font-size:13px}
+@media(max-width:480px){header .row{width:100%;gap:6px}header .row button{flex:1 1 auto;min-height:44px;height:auto;padding:8px;font-size:13px}header .row .support-btn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -88,21 +94,22 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
    <div class="error" id="loginErr" role="alert"></div><button class="primary" style="width:100%" id="loginBtn">เข้าสู่ระบบ</button></form>
   <p><small id="connectionState" role="status">กำลังเชื่อมต่อระบบบันทึก</small></p><p class="muted">ระบบจริง • ยืนยัน Redeem แล้วตัดสิทธิ์ทันที</p>
   <div class="training"><p><small><a href="https://script.google.com/macros/s/AKfycbzLq5_FskMCUAboAl73glqpQtRBtPg3ESR2X_9rpVKxM0AbOEZDAfZBfwW58tZG0SI/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">สำหรับ Master-Admin (Google)</a> · <a href="https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">ทางเข้าสำรอง Apps Script</a></small></p><p><small><a href="./index.html?training=1">กลับหน้าแรก / ระบบสาธิต</a></small></p></div>
+ <button type="button" class="support-btn" data-support>ติดต่อเจ้าหน้าที่</button>
  </div><small id="version"></small>
 </section>
 <div id="app" hidden>
  <header><div><div class="logo"><img src="./assets/lumie-logo-v2.svg" alt="LUMIE Clinic" width="1660" height="600"></div><small>Redeem System</small></div>
-  <div class="row"><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">Logout</button></div></header>
+  <div class="row"><button type="button" class="support-btn" data-support>ติดต่อเจ้าหน้าที่</button><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">Logout</button></div></header>
  <main>
   <section id="redeem">
-   <h1>Redeem Voucher</h1><div class="muted">กรอกข้อมูลและตรวจสอบสิทธิ์ก่อนยืนยันการใช้ Voucher</div>
+   <h1>Redeem Voucher</h1><div class="muted">กรอก Voucher ก่อน แล้วกรอกข้อมูลอื่นระหว่างระบบตรวจสอบสิทธิ์</div>
    <div class="trial" id="mode"></div><div id="msg"></div><div id="dateMode" class="card"><div class="dateChoices" role="group" aria-label="ประเภทการ Redeem">
 <button type="button" id="normal" aria-pressed="true">Redeem ปกติ</button>
-<button type="button" id="past" aria-pressed="false">Redeem ย้อนหลัง</button></div>
-<div id="pastBlock" hidden><label for="serviceDate"><b>วันที่ใช้สิทธิ์</b> *</label><br><input id="serviceDate" type="date" aria-describedby="pastHint pastError">
+<button type="button" id="past" aria-pressed="false">Redeem ย้อนหลัง</button></div></div>
+   <div class="card"><h2>รายการ Voucher (<span id="count"></span>)</h2><small>กรอกลำดับ Voucher 5 หลักตามช่อง No ใน Master กด Enter เพื่อไปช่องถัดไป ระหว่างระบบตรวจสอบ สามารถกรอก HN และวันที่ต่อได้</small><div id="rows"></div><button class="dashed" id="addBtn">+ เพิ่ม Voucher</button></div>
+   <div class="card" id="hnCard"><label for="hn"><b>เลข HN ลูกค้า</b> <span style="color:var(--err)">*</span></label><input id="hn" autocapitalize="characters" autocomplete="off" placeholder="กรอก HN 10 ตัว"><small>ใช้ตัวอักษรอังกฤษและตัวเลขรวม 10 ตัว ระบบจะใช้ HN นี้สำหรับ Voucher ทุกรายการด้านบน</small><label id="noHnOption" hidden><input id="noHn" type="checkbox"> <span><b>ไม่มีเลข HN</b><small style="display:block">เฉพาะ Redeem ย้อนหลัง ระบบจะเว้นช่อง HN ว่างในการบันทึก</small></span></label><div class="error" id="hnError" role="alert"></div></div>
+   <div class="card" id="dateCard"><div id="normalDate"><b>วันที่ใช้สิทธิ์</b><br><small>Redeem ปกติ · ระบบบันทึกวันที่และเวลาปัจจุบันอัตโนมัติ</small></div><div id="pastBlock" hidden><label for="serviceDate"><b>วันที่ใช้สิทธิ์</b> *</label><br><input id="serviceDate" type="date" aria-describedby="pastHint pastError">
 <small id="pastHint">เลือกวันก่อนวันนี้ ใช้วันที่เดียวกันกับทุกใบในรายการ</small><small id="pastError" role="alert"></small></div></div>
-<div class="card" id="hnCard"><label for="hn"><b>เลข HN ลูกค้า</b> <span style="color:var(--err)">*</span></label><input id="hn" autocapitalize="characters" autocomplete="off" placeholder="กรอก HN 10 ตัว"><small>ใช้ตัวอักษรอังกฤษและตัวเลขรวม 10 ตัว ระบบจะใช้ HN นี้สำหรับ Voucher ทุกรายการด้านล่าง</small><label id="noHnOption" hidden><input id="noHn" type="checkbox"> <span><b>ไม่มีเลข HN</b><small style="display:block">เฉพาะ Redeem ย้อนหลัง ระบบจะเว้นช่อง HN ว่างในการบันทึก</small></span></label><div class="error" id="hnError" role="alert"></div></div>
-   <div class="card"><h2>รายการ Voucher (<span id="count"></span>)</h2><small>กรอกลำดับ Voucher 5 หลักตามช่อง No ใน Master กด Enter เพื่อไปช่องถัดไป แล้วตรวจรหัสเต็มก่อนยืนยัน</small><div id="rows"></div><button class="dashed" id="addBtn">+ เพิ่ม Voucher</button></div>
    <div class="card" id="summary"><div class="stats" id="stats" aria-live="polite"></div><div class="actions"><button id="clearBtn">ล้างรายการ</button><button class="primary" id="confirmBtn"></button></div></div>
   </section>
   <section id="success" hidden></section>
@@ -116,6 +123,7 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
    </div></section>
  </main>
 </div>
+<dialog id="supportDialog" aria-labelledby="supportTitle"><div class="support-head"><h2 id="supportTitle">ติดต่อเจ้าหน้าที่</h2><button type="button" class="support-close" id="supportClose" aria-label="ปิดการ์ดติดต่อ">×</button></div><div class="support-body"><b class="support-name">จิดาภา ชัยคราม (คุณเอิร์น)</b><span class="support-role">Back Office</span><a class="support-link" href="tel:0800700067"><small>เบอร์โทรศัพท์</small><b>0800700067</b></a><a class="support-link" href="mailto:earn.jc@lumiehouse.com"><small>อีเมล</small><b>earn.jc@lumiehouse.com</b></a><p class="support-note">สำหรับแจ้งปัญหาการใช้งานระบบ Redeem ทุกคลินิกและทุกสาขา</p></div></dialog>
 <dialog id="modal" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><div class="actions" id="mActions"></div></dialog>
 <script>
 /* ===== SECTION 07 — MOCK DATABASE (ข้อมูลสมมติ แยกจาก Authentication จริง) ===== */
@@ -228,7 +236,7 @@ function paint(){
 }
 function pastMode(){return !$("pastBlock").hidden}
 function setDateMode(past){
- $("pastBlock").hidden=!past;$("past").setAttribute("aria-pressed",String(past));$("normal").setAttribute("aria-pressed",String(!past));
+ $("pastBlock").hidden=!past;$("normalDate").hidden=past;$("past").setAttribute("aria-pressed",String(past));$("normal").setAttribute("aria-pressed",String(!past));
  const field=$("serviceDate");field.disabled=!past;field.required=past;
  field.max=day(Date.now()-86400000);if(!past)field.value="";
  $("pastError").textContent="";
@@ -244,7 +252,7 @@ function dateReady(){
 function serviceLabel(date){
  return date?'<p class="trial"><b>Redeem ย้อนหลัง · วันที่ใช้สิทธิ์ '+esc(new Date(date+'T12:00:00+07:00').toLocaleDateString('th-TH',{dateStyle:'long',timeZone:APP_CONFIG.timezone}))+'</b></p>':'';
 }
-$("past").onclick=()=>{setDateMode(true);paint();$("serviceDate").focus()};
+$("past").onclick=()=>{setDateMode(true);paint()};
 $("normal").onclick=()=>{setDateMode(false);paint()};
 $("serviceDate").oninput=$("serviceDate").onchange=paint;
 $("noHn").onchange=()=>{const no=missingHN();if(no)$("hn").value="";$("hn").disabled=no;paint();if(!no)$("hn").focus()};
@@ -316,6 +324,8 @@ function renderHistory(){
 function detail(h){modal("รายละเอียดรายการ",`<p>${esc(h.transactionId||"รายการจากชีต")}<br>${when(h.timestamp)}</p>${h.recordedAt?"<p>บันทึกเมื่อ "+when(h.recordedAt)+"</p>":""}${facts(null)}${table([h])}`,[["ปิด",close,"primary"]])}
 
 /* ===== SECTION 14 — EVENT LISTENERS ===== */
+document.querySelectorAll("[data-support]").forEach(button=>button.addEventListener("click",()=>{const d=document.getElementById("supportDialog");if(!d.open)d.showModal()}));
+$("supportClose").onclick=()=>$("supportDialog").close();
 $("loginForm").onsubmit=login;
 $("eye").onclick=()=>$("code").type=$("code").type==="password"?"text":"password";
 $("hn").oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/\s/g,"");paint()};
