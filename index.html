@@ -72,7 +72,7 @@ header .row button{padding:6px 10px;font-size:14px}
 /* Lumie CI — official supplied logo; semantic status colors unchanged */
 :root{--primary:#FDE696;--hover:#F8DA72;--light:#FFF7D6;--secondary:#737373;--bg:#FFFDF5;--surface:#FFF;--text:#383838;--border:#E5E2D9;--shadow:0 8px 30px #73737312}
 body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min-height:100vh}
-.logo:after{display:none}.logo{display:flex;align-items:center;line-height:0;letter-spacing:0}.logo img{display:block;width:110px;height:auto;border-radius:9px;background:#FDE696}.login .logo{justify-content:center}.login .logo img{width:192px;max-width:100%;border-radius:14px}.login h2{color:#737373}.login .card{box-shadow:0 12px 38px #7373731c;border-color:#fff}.login .ownerLink{color:#383838;background:#FDE696}.login .ownerLink:hover{background:#F8DA72}header{background:#FDE696;border-color:#EED787}header .logo+small{color:#555;letter-spacing:.04em}header .row button{background:#FFF;border-color:#E9D88F}header .row button:hover{background:#FFF8DE}.primary{background:#FDE696;border-color:#F4DA84;color:#383838}.primary:not(:disabled):hover{background:#F8DA72}.card{box-shadow:var(--shadow)}#totals{background:#FFF7D6}
+.logo:after{display:none}.logo{display:flex;align-items:center;line-height:0;letter-spacing:0}.logo img{display:block;width:110px;height:auto;border-radius:0;background:transparent}.login .logo{justify-content:center}.login .logo img{width:192px;max-width:100%;border-radius:0}.login h2{color:#737373}.login .card{box-shadow:0 12px 38px #7373731c;border-color:#fff}.login .ownerLink{color:#383838;background:#FDE696}.login .ownerLink:hover{background:#F8DA72}header{background:#FDE696;border-color:#EED787}header .logo+small{color:#555;letter-spacing:.04em}header .row button{background:#FFF;border-color:#E9D88F}header .row button:hover{background:#FFF8DE}.primary{background:#FDE696;border-color:#F4DA84;color:#383838}.primary:not(:disabled):hover{background:#F8DA72}.card{box-shadow:var(--shadow)}#totals{background:#FFF7D6}
 @media(max-width:480px){.login{margin:4vh auto}.login .logo img{width:172px}header .logo img{width:100px}}
 </style>
 </head>
@@ -80,7 +80,7 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
 <!-- ===== SECTION 06 — HTML COMPONENTS ===== -->
 <section id="login" class="login">
  <div class="card">
-  <div class="logo"><img src="./assets/lumie-logo.svg" alt="LUMIE Clinic" width="440" height="190"></div><h2>REDEEM SYSTEM</h2>
+  <div class="logo"><img src="./assets/lumie-logo-transparent.svg" alt="LUMIE Clinic" width="440" height="190"></div><h2>REDEEM SYSTEM</h2>
   <a class="ownerLink" href="https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">เข้าสู่ระบบพนักงาน <span aria-hidden="true">→</span></a>
   <p class="liveNote"><strong>ใช้รหัสสาขาที่ได้รับจาก Admin เพียงช่องเดียว ไม่ต้องล็อกอิน Google</strong><br><strong style="color:#963c20">ระบบจริง • ยืนยัน Redeem แล้วตัดสิทธิ์ทันที</strong><br>ตรวจสาขา วันที่ และ Voucher ก่อนยืนยัน</p>
   <a class="ownerLink" style="background:#f3f3f3;margin-bottom:18px;min-height:44px;font-size:14px" href="https://script.google.com/macros/s/AKfycbzLq5_FskMCUAboAl73glqpQtRBtPg3ESR2X_9rpVKxM0AbOEZDAfZBfwW58tZG0SI/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">สำหรับ Master-Admin (Google) <span aria-hidden="true">→</span></a>
@@ -94,7 +94,7 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
  </div><small id="version"></small>
 </section>
 <div id="app" hidden>
- <header><div><div class="logo"><img src="./assets/lumie-logo.svg" alt="LUMIE Clinic" width="440" height="190"></div><small>Redeem System</small></div>
+ <header><div><div class="logo"><img src="./assets/lumie-logo-transparent.svg" alt="LUMIE Clinic" width="440" height="190"></div><small>Redeem System</small></div>
   <div class="row"><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">Logout</button></div></header>
  <main>
   <section id="redeem">
