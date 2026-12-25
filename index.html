@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
 /* ===== SECTION 01 — APP CONFIG ===== */
-const APP_CONFIG={appName:"Lumie Redeem System",version:"1.19.0-demo",useMockData:true,apiUrl:null,timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
+const APP_CONFIG={appName:"Lumie Redeem System",version:"1.20.0-demo",useMockData:true,apiUrl:null,timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
 </script>
 <style>
 /* ===== SECTION 02 — DESIGN TOKENS ===== */
@@ -82,6 +82,32 @@ body{background:linear-gradient(165deg,#FDE696 0%,#FFF8DE 26vh,#FFFDF5 70vh);min
 header .row{flex-wrap:wrap}header .row .support-btn{font-size:14px;white-space:nowrap} .login .support-btn{margin:12px auto 0;width:100%;min-height:44px;height:auto;padding:10px 16px;color:#555;background:#fff;border-color:#dfd2a5}
 #supportDialog{width:min(420px,calc(100vw - 32px));padding:0;box-shadow:0 18px 60px #38383838;color:var(--text)}#supportDialog .support-head{background:var(--primary);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px}#supportDialog h2{margin:0}#supportDialog .support-close{height:40px;width:40px;padding:0;font-size:25px;background:#fff9;border-color:#e1cd85;flex:none}#supportDialog .support-body{padding:22px 20px}#supportDialog .support-name{font-size:18px;line-height:1.5;display:block}#supportDialog .support-role{display:block;color:var(--secondary);font-size:13px;margin:3px 0 18px}#supportDialog .support-link{display:block;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:11px 14px;overflow-wrap:anywhere}#supportDialog .support-link:hover{background:var(--light)}#supportDialog .support-link small{display:block}#supportDialog .support-note{margin:14px 0 0;color:var(--secondary);font-size:13px}
 @media(max-width:480px){header .row{width:100%;gap:6px}header .row button{flex:1 1 auto;min-height:44px;height:auto;padding:8px;font-size:13px}header .row .support-btn{font-size:13px}}
+:root{--primary:#FDE696;--hover:#F8DA72;--light:#FFF7D6;--secondary:#737373;--bg:#FFFDF7;--surface:#FFF;--text:#333;--border:#E8E4D6;--shadow:none;--ok:#1F7A59;--warn:#8A5708;--err:#B3352F;--radius:10px;--font:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif}
+body{background:var(--bg);font:15px/1.65 var(--font);font-variant-numeric:tabular-nums}
+button,input,select{font-family:var(--font);border-radius:var(--radius)}
+header{background:#fff;border-bottom:4px solid var(--primary)}
+.card{border-radius:14px;box-shadow:none}
+main{max-width:1180px;padding-top:24px}
+.voucher input{font-size:22px;font-weight:600;letter-spacing:.12em}
+.voucher input::placeholder{font-size:15px;letter-spacing:0;font-weight:400}
+.voucher:focus-within{background:linear-gradient(90deg,var(--light),transparent)}
+.badge{border-radius:6px;padding:4px 10px}
+#dateMode button{min-height:44px}.tools button,#list button{min-height:44px}
+#why{margin:10px 0 0;color:var(--warn);font-size:13px}
+#summary{border:2px dashed #D9BD55;background:#fff}
+#summary .stats{grid-template-columns:1fr 1fr}
+#summary .stats div:last-child{grid-column:1/-1;border-top:1px solid var(--border);padding-top:8px}
+#summary .stats div:last-child b{font-size:28px}
+#summary .actions{flex-direction:column-reverse}
+@media(min-width:1000px){#redeem{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:20px;align-content:start}#redeem>*{grid-column:1}#redeem>#summary{grid-column:2;grid-row:1/span 9;align-self:start;position:sticky;top:16px}.voucher{grid-template-columns:24px 190px minmax(0,1fr) 50px}}
+@media(max-width:999px){#summary{position:sticky;bottom:0;z-index:1;padding:12px 16px}#summary .stats{grid-template-columns:repeat(4,1fr)}#summary .stats div:last-child{grid-column:auto;border:0;padding:0}#summary .stats b,#summary .stats div:last-child b{font-size:17px}#summary .actions{flex-direction:row}#summary .actions button{flex:1;padding:0 8px}}
+
+/* Claude UX refinements, responsive guardrails */
+#redeem>*{min-width:0}.voucher .info{min-width:0;overflow-wrap:anywhere}.voucher input{min-width:0}
+#why:empty{display:none}#why{min-height:1.3em}
+#summary .stats b{overflow-wrap:anywhere}#summary button{min-height:44px}
+@media(min-width:1000px) and (max-width:1120px){.voucher{grid-template-columns:24px minmax(0,1fr) 50px}.voucher .info{grid-column:1/-1;grid-row:2}}
+@media(max-width:480px){#summary .stats{grid-template-columns:1fr 1fr;gap:4px 8px}#summary .stats b,#summary .stats div:last-child b{font-size:16px}#summary .stats small{font-size:12px}#summary .actions{margin-top:6px}#why{margin-top:4px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -89,7 +115,7 @@ header .row{flex-wrap:wrap}header .row .support-btn{font-size:14px;white-space:n
 <section id="login" class="login">
  <div class="card">
   <div class="logo"><img src="./assets/lumie-logo-v2.svg" alt="LUMIE Clinic" width="1660" height="600"></div><h2>REDEEM SYSTEM</h2>
-  <a class="ownerLink" href="./staff.html?v=1.19.0" rel="noreferrer noopener" referrerpolicy="no-referrer">เข้าสู่ระบบพนักงาน <span aria-hidden="true">→</span></a>
+  <a class="ownerLink" href="./staff.html?v=1.20.0" rel="noreferrer noopener" referrerpolicy="no-referrer">เข้าสู่ระบบพนักงาน <span aria-hidden="true">→</span></a>
   <p class="liveNote"><strong>ใช้รหัสสาขาที่ได้รับจาก Admin เพียงช่องเดียว ไม่ต้องล็อกอิน Google</strong><br><strong style="color:#963c20">ระบบจริง • ยืนยัน Redeem แล้วตัดสิทธิ์ทันที</strong><br>ตรวจสาขา วันที่ และ Voucher ก่อนยืนยัน</p>
   <p><small><a href="https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">ทางเข้าสำรอง Apps Script</a></small></p>
   <a class="ownerLink" style="background:#f3f3f3;margin-bottom:18px;min-height:44px;font-size:14px" href="https://script.google.com/macros/s/AKfycbzLq5_FskMCUAboAl73glqpQtRBtPg3ESR2X_9rpVKxM0AbOEZDAfZBfwW58tZG0SI/exec" rel="noreferrer noopener" referrerpolicy="no-referrer">สำหรับ Master-Admin (Google) <span aria-hidden="true">→</span></a>
@@ -105,7 +131,7 @@ header .row{flex-wrap:wrap}header .row .support-btn{font-size:14px;white-space:n
 </section>
 <div id="app" hidden>
  <header><div><div class="logo"><img src="./assets/lumie-logo-v2.svg" alt="LUMIE Clinic" width="1660" height="600"></div><small>Redeem System</small></div>
-  <div class="row"><button type="button" class="support-btn" data-support>ติดต่อเจ้าหน้าที่</button><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">Logout</button></div></header>
+  <div class="row"><button type="button" class="support-btn" data-support>ติดต่อเจ้าหน้าที่</button><button id="histBtn">รายการ Redeem ของสาขา</button><button id="outBtn">ออกจากระบบ</button></div></header>
  <main>
   <section id="redeem">
    <h1>Redeem Voucher</h1><div class="muted">กรอก Voucher ก่อน แล้วกรอกข้อมูลอื่นระหว่างระบบตรวจสอบสิทธิ์</div>
@@ -116,7 +142,7 @@ header .row{flex-wrap:wrap}header .row .support-btn{font-size:14px;white-space:n
    <div class="card" id="hnCard"><label for="hn"><b>เลข HN ลูกค้า</b> <span style="color:var(--err)">*</span></label><input id="hn" autocapitalize="characters" autocomplete="off" placeholder="กรอก HN 10 ตัว"><small>ใช้ตัวอักษรอังกฤษและตัวเลขรวม 10 ตัว ระบบจะใช้ HN นี้สำหรับ Voucher ทุกรายการด้านบน</small><label id="noHnOption" hidden><input id="noHn" type="checkbox"> <span><b>ไม่มีเลข HN</b><small style="display:block">เฉพาะ Redeem ย้อนหลัง ระบบจะเว้นช่อง HN ว่างในการบันทึก</small></span></label><div class="error" id="hnError" role="alert"></div></div>
    <div class="card" id="dateCard"><div id="normalDate"><b>วันที่ใช้สิทธิ์</b><br><small>Redeem ปกติ · ระบบบันทึกวันที่และเวลาปัจจุบันอัตโนมัติ</small></div><div id="pastBlock" hidden><label for="serviceDate"><b>วันที่ใช้สิทธิ์</b> *</label><br><input id="serviceDate" type="date" aria-describedby="pastHint pastError">
 <small id="pastHint">เลือกวันก่อนวันนี้ ใช้วันที่เดียวกันกับทุกใบในรายการ</small><small id="pastError" role="alert"></small></div></div>
-   <div class="card" id="summary"><div class="stats" id="stats" aria-live="polite"></div><div class="actions"><button id="clearBtn">ล้างรายการ</button><button class="primary" id="confirmBtn"></button></div></div>
+   <div class="card" id="summary"><div class="stats" id="stats" aria-live="polite"></div><p id="why" role="status"></p><div class="actions"><button id="clearBtn">ล้างรายการ</button><button class="primary" id="confirmBtn"></button></div></div>
   </section>
   <section id="success" hidden></section>
   <section id="history" hidden>
@@ -193,7 +219,7 @@ async function login(e){
  catch(x){$("loginErr").textContent=x.code==="INVALID_CODE"?"รหัสเข้าสู่ระบบไม่ถูกต้อง กรุณาลองอีกครั้ง":x.message}
  b.disabled=false;b.textContent="เข้าสู่ระบบสาธิต";
 }
-const askLogout=()=>modal("ออกจากระบบ","ต้องการ Logout จากสาขานี้หรือไม่ ข้อมูลที่ยังไม่ยืนยันจะถูกล้าง",[["ยกเลิก",close],["Logout",async()=>{try{await logoutBranch()}catch{}close();histSeq++;S.found=[];historyRows=null;$("scope").textContent=$("totals").textContent="";$("success").innerHTML="";S.session=null;reset();$("q").value=$("date").value="";$("list").innerHTML="";$("app").hidden=true;$("login").hidden=false},"primary"]]);
+const askLogout=()=>modal("ออกจากระบบ","ต้องการออกจากระบบสาขานี้หรือไม่ ข้อมูลที่ยังไม่ยืนยันจะถูกล้าง",[["ยกเลิก",close],["ออกจากระบบ",async()=>{try{await logoutBranch()}catch{}close();histSeq++;S.found=[];historyRows=null;$("scope").textContent=$("totals").textContent="";$("success").innerHTML="";S.session=null;reset();$("q").value=$("date").value="";$("list").innerHTML="";$("app").hidden=true;$("login").hidden=false},"primary"]]);
 
 /* ===== SECTION 11 — VOUCHER VALIDATION ===== */
 const STATUS={Ambiguous:["ลำดับซ้ำใน Master กรุณาติดต่อแอดมิน","bad","alert"],Blocked:["ไม่ผ่านเงื่อนไข Master","bad","alert"],empty:["รอกรอกข้อมูล",""],checking:["กำลังตรวจสอบ",""],Available:["พร้อม Redeem","ok","check"],Redeemed:["Voucher ถูกใช้งานแล้ว","bad","x"],Expired:["Voucher หมดอายุ","bad","x"],NotFound:["ไม่พบข้อมูล Voucher","warn","alert"],dup:["Voucher ซ้ำในรายการ","warn","alert"],error:["ไม่สามารถตรวจสอบข้อมูลได้","warn","alert"]};
@@ -230,8 +256,10 @@ function paint(){
  $("stats").innerHTML=[["ทั้งหมด",active.length],["พร้อม Redeem",ok.length],["ต้องแก้ไข",bad.length],["มูลค่ารวม",money(total)]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
  const hnOk=!S.session?.requireHN||missingHN()||/^(?=[A-Z0-9]*[0-9])[A-Z0-9]{10}$/.test($("hn").value);
  $("hnError").textContent=!hnOk&&$("hn").value?"กรุณาตรวจ HN ให้ครบ 10 ตัว และมีตัวเลขอย่างน้อย 1 ตัว":"";
- $("confirmBtn").disabled=!dateReady()||S.busy||!ok.length||ok.length!==active.length||!hnOk;
+ const dateOk=dateReady();
+ $("confirmBtn").disabled=!dateOk||S.busy||!ok.length||ok.length!==active.length||!hnOk;
  $("confirmBtn").innerHTML=icon(I.check)+`${S.session?.live?"Confirm Redeem":"ตรวจสอบก่อนบันทึก"} (${ok.length})`;
+ $("why").textContent=S.busy?"กำลังบันทึก กรุณารอผลรายการ":bad.length?`แก้ไข Voucher ${bad.length} รายการ`:active.some(r=>state(r)==="checking")?"กำลังตรวจสอบ Voucher":!ok.length?"กรอกลำดับ Voucher 5 หลัก":ok.length!==active.length?"กรอกช่อง Voucher ที่ยังว่าง":!hnOk?"กรอก HN ให้ถูกต้อง":!dateOk?"เลือกวันที่ใช้สิทธิ์":"พร้อมตรวจทานก่อนยืนยัน";
  $("addBtn").disabled=!!APP_CONFIG.maxVouchers&&S.rows.length>=APP_CONFIG.maxVouchers;
 }
 function pastMode(){return !$("pastBlock").hidden}
