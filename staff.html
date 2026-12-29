@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
 /* ===== SECTION 01 — APP CONFIG ===== */
-const APP_CONFIG={appName:"Lumie Redeem System",version:"1.21.4",useMockData:false,apiUrl:"https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec",timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
+const APP_CONFIG={appName:"Lumie Redeem System",version:"1.21.5",useMockData:false,apiUrl:"https://script.google.com/macros/s/AKfycbxKZWKJMu6nHES4euZ1tV1L2WbrZI9LyujyMAOF2chUXrVkgousSJu8xp7MGxwrlZH5/exec",timezone:"Asia/Bangkok",voucherLength:5,hnLength:10,maxVouchers:20,debounceDelay:400,timeout:15000};
 </script>
 <style>
 /* ===== SECTION 02 — DESIGN TOKENS ===== */
@@ -138,7 +138,7 @@ main{max-width:1180px;padding-top:24px}
    <div class="trial" id="mode"></div><div id="msg"></div><div id="dateMode" class="card"><div class="dateChoices" role="group" aria-label="ประเภทการ Redeem">
 <button type="button" id="normal" aria-pressed="true">Redeem ปกติ</button>
 <button type="button" id="past" aria-pressed="false">Redeem ย้อนหลัง</button></div></div>
-   <div class="card"><h2>รายการ Voucher (<span id="count"></span>)</h2><small>กรอกลำดับ Voucher 5 หลักตามช่อง No ใน Master กด Enter เพื่อไปช่องถัดไป ระหว่างระบบตรวจสอบ สามารถกรอก HN และวันที่ต่อได้</small><div id="rows"></div><button class="dashed" id="addBtn">+ เพิ่ม Voucher</button></div>
+   <div class="card"><h2>รายการ Voucher (<span id="count"></span>)</h2><small>Register / Not Register สามารถ Redeem ได้เมื่อ Voucher พร้อมใช้สิทธิ์<br>กรอกลำดับ Voucher 5 หลักตามช่อง No ใน Master กด Enter เพื่อไปช่องถัดไป ระหว่างระบบตรวจสอบ สามารถกรอก HN และวันที่ต่อได้</small><div id="rows"></div><button class="dashed" id="addBtn">+ เพิ่ม Voucher</button></div>
    <div class="card" id="hnCard"><label for="hn"><b>เลข HN ลูกค้า</b> <span style="color:var(--err)">*</span></label><input id="hn" autocapitalize="characters" autocomplete="off" placeholder="กรอก HN 10 ตัว"><small>ใช้ตัวอักษรอังกฤษและตัวเลขรวม 10 ตัว ระบบจะใช้ HN นี้สำหรับ Voucher ทุกรายการด้านบน</small><label id="noHnOption" hidden><input id="noHn" type="checkbox"> <span><b>ไม่มีเลข HN</b><small style="display:block">เฉพาะ Redeem ย้อนหลัง ระบบจะเว้นช่อง HN ว่างในการบันทึก</small></span></label><div class="error" id="hnError" role="alert"></div></div>
    <div class="card" id="dateCard"><div id="normalDate"><b>วันที่ใช้สิทธิ์</b><br><small>Redeem ปกติ · ระบบบันทึกวันที่และเวลาปัจจุบันอัตโนมัติ</small></div><div id="pastBlock" hidden><label for="serviceDate"><b>วันที่ใช้สิทธิ์</b> *</label><br><input id="serviceDate" type="date" aria-describedby="pastHint pastError">
 <small id="pastHint">เลือกวันก่อนวันนี้ ใช้วันที่เดียวกันกับทุกใบในรายการ</small><small id="pastError" role="alert"></small></div></div>
@@ -257,10 +257,11 @@ async function check(r){
 }
 function activeRows(){return S.rows.length>1&&!S.rows[S.rows.length-1].id?S.rows.slice(0,-1):S.rows}
 function missingHN(){return !!S.session?.requireHN&&pastMode()&&$("noHn").checked}
+function redeemRegistrationBadge(data){const s=data?.registrationStatus;return s==='Register'?'<span class="badge ok">Register · ลงทะเบียนแล้ว</span>':s==='Not Register'?'<span class="badge">Not Register · ยังไม่ลงทะเบียน</span>':''}
 function paint(){
  S.rows.forEach((r,i)=>{const k=state(r),[text,cls,ic]=STATUS[k],d=k!=="dup"&&r.data?.serviceName?r.data:null;
   r.el.firstChild.textContent=i+1;const info=r.el.querySelector(".info");
-  info.innerHTML=`<span class="badge ${cls}">${k==="checking"?'<span class="spin"></span>':ic?icon(I[ic]):""}${text}</span>`+(d?`<b>${esc(d.voucherId)}</b><b>${esc(d.serviceName)}</b><span>${money(d.value)}</span><small>หมดอายุ ${esc(d.expiryDate)}</small>`:"");
+  info.innerHTML=`<span class="badge ${cls}">${k==="checking"?'<span class="spin"></span>':ic?icon(I[ic]):""}${text}</span>`+(d?`${redeemRegistrationBadge(d)}<b>${esc(d.voucherId)}</b><b>${esc(d.serviceName)}</b><span>${money(d.value)}</span><small>หมดอายุ ${esc(d.expiryDate)}</small>`:"");
   if(k==="error"){const b=document.createElement("button");b.textContent="ลองใหม่";b.onclick=()=>check(r);info.append(b)}});
  const active=activeRows(),ok=active.filter(r=>state(r)==="Available"),bad=active.filter(r=>!["Available","empty","checking"].includes(state(r))),total=ok.reduce((a,r)=>a+Number(r.data.value),0);
  $("count").textContent=active.length;
@@ -299,7 +300,7 @@ function reset(){setDateMode(false);$("msg").textContent="";S.rows.forEach(r=>{c
 
 /* ===== SECTION 12 — REDEEM PROCESS ===== */
 const facts=hn=>`<p class="trial"><b>${esc(S.session.clinicName)} · สาขา ${esc(S.session.branchName)}</b>${hn?`<br>HN: <b>${esc(hn)}</b>`:""}</p>`;
-const table=items=>`<table>${items.map(i=>`<tr><td>${i.sequence?esc(i.sequence)+" · ":""}${esc(i.voucherId)}<br><small>${esc(i.serviceName)}</small></td><td>${i.status==="FAILED"?`<span class="badge bad">ไม่สำเร็จ</span> ${esc(i.reason)}`:`${esc(i.redeemId||"")} ${money(i.value)}`}</td></tr>`).join("")}</table>`;
+const table=items=>`<table>${items.map(i=>`<tr><td>${i.sequence?esc(i.sequence)+" · ":""}${esc(i.voucherId)}<br><small>${esc(i.serviceName)}</small><br>${redeemRegistrationBadge(i)}</td><td>${i.status==="FAILED"?`<span class="badge bad">ไม่สำเร็จ</span> ${esc(i.reason)}`:`${esc(i.redeemId||"")} ${money(i.value)}`}</td></tr>`).join("")}</table>`;
 async function review(){
  if(!dateReady()||S.busy||$("confirmBtn").disabled)return;
  const serviceDate=pastMode()?$("serviceDate").value:null;
